@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Predictor</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --shadow-light: 0 8px 32px rgba(31, 38, 135, 0.15);
+            --shadow-hover: 0 12px 40px rgba(31, 38, 135, 0.25);
+        }
+
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .main-container:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-5px);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            border: none;
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .form-section:hover::before {
+            left: 100%;
+        }
+
+        .form-section:hover {
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .form-section h5 {
+            color: #4a5568;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .form-control:hover, .form-select:hover {
+            border-color: #cbd5e0;
+            transform: translateY(-1px);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-predict {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-predict::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-predict:hover::before {
+            left: 100%;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-predict:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .prediction-result {
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert {
+            border-radius: 15px;
+            border: none;
+            padding: 2rem;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .icon-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-elements::before,
+        .floating-elements::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-elements::before {
+            width: 100px;
+            height: 100px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-elements::after {
+            width: 150px;
+            height: 150px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 3s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .text-muted {
+            color: #718096 !important;
+        }
+
+        .row {
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements"></div>
+    
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="main-container">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="text-white mb-2">
+                                <i class="fas fa-graduation-cap me-3"></i>
+                                Student Performance Predictor
+                            </h2>
+                            <p class="mb-0 text-white-50">Predict final grade (G3) using advanced machine learning</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <form id="predictionForm">
+                                <!-- Basic Information -->
+                                <div class="form-section">
+                                    <h5>
+                                        <i class="fas fa-user icon-gradient"></i>
+                                        Basic Information
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-school me-2"></i>School
+                                            </label>
+                                            <select class="form-select" name="school" required>
+                                                <option value="GP">Kijitonyama Secondary School</option>
+                                                <option value="MS">Temeke High School</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-venus-mars me-2"></i>Gender
+                                            </label>
+                                            <select class="form-select" name="sex" required>
+                                                <option value="F">Female</option>
+                                                <option value="M">Male</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-birthday-cake me-2"></i>Age
+                                            </label>
+                                            <input type="number" class="form-control" name="age" min="15" max="22" value="16" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-map-marker-alt me-2"></i>Address Type
+                                            </label>
+                                            <select class="form-select" name="address" required>
+                                                <option value="U">Urban</option>
+                                                <option value="R">Rural</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Academic Information -->
+                                <div class="form-section">
+                                    <h5>
+                                        <i class="fas fa-book icon-gradient"></i>
+                                        Academic Performance
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-clock me-2"></i>Weekly Study Time
+                                            </label>
+                                            <select class="form-select" name="studytime" required>
+                                                <option value="1">< 2 hours</option>
+                                                <option value="2" selected>2-5 hours</option>
+                                                <option value="3">5-10 hours</option>
+                                                <option value="4">> 10 hours</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>Past Failures
+                                            </label>
+                                            <input type="number" class="form-control" name="failures" min="0" max="3" value="0" required>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-calendar-times me-2"></i>Absences
+                                            </label>
+                                            <input type="number" class="form-control" name="absences" min="0" max="93" value="2" required>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-chart-line me-2"></i>First Period Grade (G1)
+                                            </label>
+                                            <input type="number" class="form-control" name="G1" min="0" max="20" value="12" required>
+                                            <small class="text-muted">Scale: 0-20</small>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-chart-bar me-2"></i>Second Period Grade (G2)
+                                            </label>
+                                            <input type="number" class="form-control" name="G2" min="0" max="20" value="13" required>
+                                            <small class="text-muted">Scale: 0-20</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Family & Social -->
+                                <div class="form-section">
+                                    <h5>
+                                        <i class="fas fa-home icon-gradient"></i>
+                                        Family & Social Environment
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-female me-2"></i>Mother's Education
+                                            </label>
+                                            <select class="form-select" name="Medu" required>
+                                                <option value="0">None</option>
+                                                <option value="1">Primary (4th grade)</option>
+                                                <option value="2">5th-9th grade</option>
+                                                <option value="3" selected>Secondary</option>
+                                                <option value="4">Higher education</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-male me-2"></i>Father's Education
+                                            </label>
+                                            <select class="form-select" name="Fedu" required>
+                                                <option value="0">None</option>
+                                                <option value="1">Primary (4th grade)</option>
+                                                <option value="2">5th-9th grade</option>
+                                                <option value="3" selected>Secondary</option>
+                                                <option value="4">Higher education</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-heart me-2"></i>Family Relationship
+                                            </label>
+                                            <select class="form-select" name="famrel" required>
+                                                <option value="1">Very bad</option>
+                                                <option value="2">Bad</option>
+                                                <option value="3">Average</option>
+                                                <option value="4" selected>Good</option>
+                                                <option value="5">Excellent</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-gamepad me-2"></i>Free Time
+                                            </label>
+                                            <select class="form-select" name="freetime" required>
+                                                <option value="1">Very low</option>
+                                                <option value="2">Low</option>
+                                                <option value="3" selected>Average</option>
+                                                <option value="4">High</option>
+                                                <option value="5">Very high</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-users me-2"></i>Going Out
+                                            </label>
+                                            <select class="form-select" name="goout" required>
+                                                <option value="1">Very low</option>
+                                                <option value="2" selected>Low</option>
+                                                <option value="3">Average</option>
+                                                <option value="4">High</option>
+                                                <option value="5">Very high</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-heartbeat me-2"></i>Health Status
+                                            </label>
+                                            <select class="form-select" name="health" required>
+                                                <option value="1">Very bad</option>
+                                                <option value="2">Bad</option>
+                                                <option value="3">Average</option>
+                                                <option value="4">Good</option>
+                                                <option value="5" selected>Very good</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Support & Goals -->
+                                <div class="form-section">
+                                    <h5>
+                                        <i class="fas fa-hands-helping icon-gradient"></i>
+                                        Support & Future Goals
+                                    </h5>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-family me-2"></i>Family Support
+                                            </label>
+                                            <select class="form-select" name="famsup">
+                                                <option value="yes" selected>Yes</option>
+                                                <option value="no">No</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-university me-2"></i>Higher Education Goal
+                                            </label>
+                                            <select class="form-select" name="higher">
+                                                <option value="yes" selected>Yes</option>
+                                                <option value="no">No</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-wifi me-2"></i>Internet Access
+                                            </label>
+                                            <select class="form-select" name="internet">
+                                                <option value="yes" selected>Yes</option>
+                                                <option value="no">No</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-predict">
+                                        <i class="fas fa-magic me-2"></i>
+                                        Predict Final Grade
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Results -->
+                            <div id="results" class="mt-5" style="display: none;">
+                                <div class="alert" id="resultAlert">
+                                    <div class="text-center">
+                                        <h4><i class="fas fa-chart-line me-2"></i>Prediction Result</h4>
+                                        <div class="prediction-result" id="predictionText"></div>
+                                        <div class="mt-3 fs-5" id="categoryText"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const button = document.querySelector('button[type="submit"]');
+            const results = document.getElementById('results');
+            
+            // Button loading state
+            button.disabled = true;
+            button.innerHTML = '<span class="loading-spinner me-2"></span>Analyzing...';
+            button.style.transform = 'scale(0.95)';
+            
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const alert = document.getElementById('resultAlert');
+                    alert.className = `alert alert-${data.color}`;
+                    
+                    // Add gradient backgrounds for different results
+                    if (data.color === 'success') {
+                        alert.style.background = 'var(--success-gradient)';
+                        alert.style.color = 'white';
+                    } else if (data.color === 'warning') {
+                        alert.style.background = 'var(--warning-gradient)';
+                        alert.style.color = 'white';
+                    } else if (data.color === 'danger') {
+                        alert.style.background = 'var(--secondary-gradient)';
+                        alert.style.color = 'white';
+                    } else {
+                        alert.style.background = 'var(--primary-gradient)';
+                        alert.style.color = 'white';
+                    }
+                    
+                    document.getElementById('predictionText').innerHTML = 
+                        `Final Grade (G3): ${data.prediction}/20`;
+                    document.getElementById('categoryText').innerHTML = 
+                        `<i class="fas fa-info-circle me-2"></i>${data.message}`;
+                    
+                    results.style.display = 'block';
+                    results.scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Add different effects based on result
+                    if (data.effect === 'excellent') {
+                        createConfetti();
+                        playSuccessSound();
+                    } else if (data.effect === 'fail') {
+                        createFailEffect();
+                        playFailSound();
+                    } else if (data.effect === 'barely_pass') {
+                        createWarningEffect();
+                    } else if (data.effect === 'pass') {
+                        createPassEffect();
+                    }
+                } else {
+                    showError('Prediction failed: ' + data.error);
+                }
+            })
+            .catch(error => {
+                showError('Network error: ' + error);
+            })
+            .finally(() => {
+                // Reset button
+                setTimeout(() => {
+                    button.disabled = false;
+                    button.innerHTML = '<i class="fas fa-magic me-2"></i>Predict Final Grade';
+                    button.style.transform = 'scale(1)';
+                }, 1000);
+            });
+        });
+
+        function showError(message) {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-danger';
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '9999';
+            alert.style.borderRadius = '15px';
+            alert.innerHTML = `<i class="fas fa-exclamation-triangle me-2"></i>${message}`;
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        function createConfetti() {
+            // Confetti for excellent grades
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.width = '10px';
+                confetti.style.height = '10px';
+                confetti.style.backgroundColor = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'][Math.floor(Math.random() * 5)];
+                confetti.style.borderRadius = '50%';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.zIndex = '9999';
+                confetti.style.animation = `confettiFall ${Math.random() * 3 + 2}s linear forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        function createFailEffect() {
+            // Red X marks for failing grades
+            for (let i = 0; i < 20; i++) {
+                const failMark = document.createElement('div');
+                failMark.innerHTML = '❌';
+                failMark.style.position = 'fixed';
+                failMark.style.left = Math.random() * 100 + 'vw';
+                failMark.style.top = '-10px';
+                failMark.style.fontSize = '20px';
+                failMark.style.pointerEvents = 'none';
+                failMark.style.zIndex = '9999';
+                failMark.style.animation = `failFall ${Math.random() * 2 + 3}s linear forwards`;
+                
+                document.body.appendChild(failMark);
+                
+                setTimeout(() => {
+                    failMark.remove();
+                }, 5000);
+            }
+        }
+
+        function createWarningEffect() {
+            // Warning signs for barely passing
+            for (let i = 0; i < 15; i++) {
+                const warning = document.createElement('div');
+                warning.innerHTML = '⚠️';
+                warning.style.position = 'fixed';
+                warning.style.left = Math.random() * 100 + 'vw';
+                warning.style.top = '-10px';
+                warning.style.fontSize = '18px';
+                warning.style.pointerEvents = 'none';
+                warning.style.zIndex = '9999';
+                warning.style.animation = `warningFall ${Math.random() * 2 + 2}s linear forwards`;
+                
+                document.body.appendChild(warning);
+                
+                setTimeout(() => {
+                    warning.remove();
+                }, 4000);
+            }
+        }
+
+        function createPassEffect() {
+            // Check marks for good passing grades
+            for (let i = 0; i < 25; i++) {
+                const checkMark = document.createElement('div');
+                checkMark.innerHTML = '✅';
+                checkMark.style.position = 'fixed';
+                checkMark.style.left = Math.random() * 100 + 'vw';
+                checkMark.style.top = '-10px';
+                checkMark.style.fontSize = '16px';
+                checkMark.style.pointerEvents = 'none';
+                checkMark.style.zIndex = '9999';
+                checkMark.style.animation = `passFall ${Math.random() * 2 + 2}s linear forwards`;
+                
+                document.body.appendChild(checkMark);
+                
+                setTimeout(() => {
+                    checkMark.remove();
+                }, 4000);
+            }
+        }
+
+        function playSuccessSound() {
+            // Create success sound effect
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+            oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+            oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playFailSound() {
+            // Create fail sound effect
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime); // Low tone
+            oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.2);
+            oscillator.frequency.setValueAtTime(100, audioContext.currentTime + 0.4);
+            
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.6);
+        }
+
+        // Add animation styles for different effects
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes confettiFall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                }
+            }
+            @keyframes failFall {
+                to {
+                    transform: translateY(100vh) rotate(-180deg);
+                    opacity: 0;
+                }
+            }
+            @keyframes warningFall {
+                to {
+                    transform: translateY(100vh) rotate(90deg);
+                    opacity: 0.5;
+                }
+            }
+            @keyframes passFall {
+                to {
+                    transform: translateY(100vh) rotate(180deg);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add smooth scrolling for form sections
+        document.querySelectorAll('.form-section').forEach(section => {
+            section.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+            
+            section.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>

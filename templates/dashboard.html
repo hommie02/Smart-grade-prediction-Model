@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); margin-bottom: 2rem; }
+        .stat-card { text-align: center; padding: 1.5rem; }
+        .stat-number { font-size: 2.5rem; font-weight: bold; }
+        .chart-container { position: relative; height: 400px; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="text-center mb-4">📊 Student Performance Dashboard</h1>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row" id="statsCards">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white stat-card">
+                    <div class="stat-number" id="totalStudents">-</div>
+                    <div>Total Students</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white stat-card">
+                    <div class="stat-number" id="avgGrade">-</div>
+                    <div>Average Grade</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-white stat-card">
+                    <div class="stat-number" id="passRate">-</div>
+                    <div>Pass Rate (%)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white stat-card">
+                    <div class="stat-number" id="excellentRate">-</div>
+                    <div>Excellent Rate (%)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Grade Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="gradeDistChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Top 10 Feature Importance</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="featureImportanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Performance by School</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="schoolPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Key Factors Correlation with Final Grade</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="correlationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load statistics
+        fetch('/api/stats')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('totalStudents').textContent = data.total_students;
+                document.getElementById('avgGrade').textContent = data.avg_final_grade;
+                document.getElementById('passRate').textContent = data.pass_rate + '%';
+                document.getElementById('excellentRate').textContent = data.excellent_rate + '%';
+            });
+
+        // Grade Distribution Chart
+        fetch('/api/grade_distribution')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('gradeDistChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.data,
+                            backgroundColor: ['#dc3545', '#ffc107', '#28a745', '#007bff']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+            });
+
+        // Feature Importance Chart
+        fetch('/api/feature_importance')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('featureImportanceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Importance (%)',
+                            data: data.data,
+                            backgroundColor: '#007bff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { beginAtZero: true }
+                        }
+                    }
+                });
+            });
+
+        // School Performance Chart
+        fetch('/api/performance_by_school')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('schoolPerformanceChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Average Grade',
+                            data: data.avg_grades,
+                            backgroundColor: '#28a745'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, max: 20 }
+                        }
+                    }
+                });
+            });
+
+        // Correlation Chart
+        fetch('/api/correlation_analysis')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('correlationChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(item => item.factor),
+                        datasets: [{
+                            label: 'Correlation with Final Grade',
+                            data: data.map(item => item.correlation),
+                            backgroundColor: data.map(item => 
+                                item.correlation > 0 ? '#28a745' : '#dc3545'
+                            )
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, min: -1, max: 1 }
+                        }
+                    }
+                });
+            });
+    </script>
+</body>
+</html>
