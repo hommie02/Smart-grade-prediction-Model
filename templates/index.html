@@ -310,6 +310,16 @@
                                         Basic Information
                                     </h5>
                                     <div class="row">
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label">
+                                                <i class="fas fa-id-card me-2"></i>Student Name
+                                            </label>
+                                            <input type="text" class="form-control" name="student_name" 
+                                                   placeholder="Enter student's full name" required>
+                                            <small class="text-muted">This will be used to personalize the prediction report</small>
+                                        </div>
+                                    </div>
+                                    <div class="row">
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">
                                                 <i class="fas fa-school me-2"></i>School
@@ -530,7 +540,8 @@
                             <div id="results" class="mt-5" style="display: none;">
                                 <div class="alert" id="resultAlert">
                                     <div class="text-center">
-                                        <h4><i class="fas fa-chart-line me-2"></i>Prediction Result</h4>
+                                        <h4><i class="fas fa-user-graduate me-2"></i><span id="studentNameDisplay"></span></h4>
+                                        <h5><i class="fas fa-chart-line me-2"></i>Prediction Result</h5>
                                         <div class="prediction-result" id="predictionText"></div>
                                         <div class="mt-3 fs-5" id="categoryText"></div>
                                     </div>
@@ -581,6 +592,9 @@
                         alert.style.background = 'var(--primary-gradient)';
                         alert.style.color = 'white';
                     }
+                    
+                    // Display student name
+                    document.getElementById('studentNameDisplay').innerHTML = data.student_name;
                     
                     document.getElementById('predictionText').innerHTML = 
                         `Final Grade (G3): ${data.prediction}/20`;

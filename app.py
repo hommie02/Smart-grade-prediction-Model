@@ -48,6 +48,9 @@ def predict():
         # Get form data
         student_data = request.form.to_dict()
         
+        # Extract student name (not used in prediction, just for display)
+        student_name = student_data.get('student_name', 'Student')
+        
         # Convert numeric fields from strings to proper numbers
         numeric_fields = ['age', 'studytime', 'failures', 'absences', 'G1', 'G2', 
                          'Medu', 'Fedu', 'famrel', 'freetime', 'goout', 'Dalc', 'Walc', 'health', 'traveltime']
@@ -82,26 +85,27 @@ def predict():
         if prediction < 9:
             category = "FAIL"
             color = "danger"
-            message = "❌ Student is likely to FAIL"
+            message = f"❌ {student_name} is likely to FAIL"
             effect = "fail"
         elif prediction < 12:
             category = "PASS (Barely)"
             color = "warning"
-            message = "⚠️ Student will barely PASS - needs improvement"
+            message = f"⚠️ {student_name} will barely PASS - needs improvement"
             effect = "barely_pass"
         elif prediction < 16:
             category = "PASS (Good)"
             color = "info"
-            message = "✅ Student will PASS with good grades"
+            message = f"✅ {student_name} will PASS with good grades"
             effect = "pass"
         else:
             category = "PASS (Excellent)"
             color = "success"
-            message = "🏆 Student will PASS with excellent grades!"
+            message = f"🏆 {student_name} will PASS with excellent grades!"
             effect = "excellent"
         
         return jsonify({
             'success': True,
+            'student_name': student_name,
             'prediction': prediction,
             'category': category,
             'color': color,
